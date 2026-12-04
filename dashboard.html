@@ -3801,5 +3801,69 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
 })();
 </script>
 
+<!-- ===== הודעה חד-פעמית לקניינים: חסימת דיווח חוזר ירדה ל-7 ימים =====
+     מוצגת עד 11.12.2026 (כולל), פעם אחת לכל מכשיר — אחרי "הבנתי" לא חוזרת.
+     אחרי התאריך אפשר למחוק את כל הבלוק הזה, מכאן ועד "סוף הודעה חד-פעמית". -->
+<style>
+  #oneNotice{position:fixed;inset:0;z-index:9990;background:rgba(6,7,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:18px}
+  #oneNotice.open{display:flex}
+  #oneNotice .on-card{background:var(--surface);color:var(--text);border:1px solid var(--line2);border-top:4px solid #3aa0db;border-radius:20px;
+    width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:22px 20px 18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);
+    font-family:'Heebo',sans-serif;text-align:start}
+  #oneNotice h3{font-family:'Rubik',sans-serif;font-weight:900;font-size:calc(20px * var(--ts));margin:0 0 12px;text-align:center}
+  #oneNotice p{font-size:calc(15px * var(--ts));line-height:1.75;margin:0 0 10px}
+  #oneNotice .on-hl{background:rgba(58,160,219,.12);border:1px solid #3aa0db;border-radius:12px;padding:11px 13px;margin:4px 0 12px}
+  #oneNotice ul{margin:0 0 12px;padding-inline-start:20px;font-size:calc(14.5px * var(--ts));line-height:1.75}
+  #oneNotice .on-until{font-size:calc(13.5px * var(--ts));color:var(--muted);text-align:center;margin:6px 0 14px}
+  #oneNotice .on-ok{width:100%;min-height:52px;background:linear-gradient(180deg,#2ed47f,#16a34a);border:none;color:#052e16;border-radius:13px;
+    font-family:'Rubik',sans-serif;font-weight:800;font-size:calc(17px * var(--ts));cursor:pointer}
+  #oneNotice .on-ok:active{transform:scale(.99)}
+</style>
+<div id="oneNotice" role="dialog" aria-modal="true" aria-labelledby="oneNoticeTitle">
+  <div class="on-card">
+    <h3 id="oneNoticeTitle">📢 עדכון בנוהל דיווחי חוסר</h3>
+    <p>שלום רב,</p>
+    <p>רצינו לעדכן אותך על שינוי קטן בנוהל:</p>
+    <div class="on-hl"><p style="margin:0">מעכשיו, אחרי שתסמן פנייה על חוסר מלאי כ<b>"טופל"</b>, המחסנאים יוכלו לדווח שוב על אותו מק״ט כבר אחרי <b>7 ימים</b>. עד היום זה היה אחרי 14 ימים.</p></div>
+    <p>המטרה: שתקבל התראה מהר יותר אם הפריט חוסר שוב.</p>
+    <p style="margin-bottom:4px">שאר הכללים לא משתנים:</p>
+    <ul>
+      <li>פנייה פתוחה נשארת חסומה לדיווח חוזר עד שתסמן "טופל".</li>
+      <li>פריט שסימנת שהוזמן, עם ימי אספקה, נשאר חסום עד מועד האספקה.</li>
+    </ul>
+    <div class="on-until">ℹ️ הודעה זו תוצג עד <b>11.12.2026</b>.</div>
+    <p style="text-align:center">תודה על שיתוף הפעולה 🙏</p>
+    <button type="button" class="on-ok" id="oneNoticeOk">הבנתי ✓</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='afcon_notice_dup7_ok';
+  var END=new Date(2026, 11, 11, 23, 59, 59);   // 11.12.2026 בסוף היום
+  try{ if(localStorage.getItem(KEY)==='1') return; }catch(e){}
+  if(Date.now()>END.getTime()) return;
+  var box=document.getElementById('oneNotice'); if(!box) return;
+  /* מחכים שהקניין יבחר שם (מסך הכניסה סגור) ושאין חלון סיסמה פתוח */
+  function blocked(){
+    var g=document.getElementById('idGate'), s=document.getElementById('setGate');
+    return (g && g.style.display==='flex') || (s && s.style.display==='flex');
+  }
+  function tryShow(){
+    if(blocked()) return false;
+    box.classList.add('open');
+    try{ document.getElementById('oneNoticeOk').focus(); }catch(e){}
+    return true;
+  }
+  var t=setInterval(function(){ if(tryShow()) clearInterval(t); }, 1000);
+  setTimeout(function(){ if(tryShow()) clearInterval(t); }, 600);
+  document.getElementById('oneNoticeOk').addEventListener('click', function(){
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    box.classList.remove('open');
+  });
+})();
+</script>
+<!-- ===== סוף הודעה חד-פעמית ===== -->
+
 </body>
 </html>
