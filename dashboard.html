@@ -3823,7 +3823,7 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
 <div id="oneNotice" role="dialog" aria-modal="true" aria-labelledby="oneNoticeTitle">
   <div class="on-card">
     <h3 id="oneNoticeTitle">📢 עדכון בנוהל דיווחי חוסר</h3>
-    <p>שלום רב,</p>
+    <p id="oneNoticeHi">שלום רב,</p>
     <p>רצינו לעדכן אותך על שינוי קטן בנוהל:</p>
     <div class="on-hl"><p style="margin:0">מעכשיו, אחרי שתסמן פנייה על חוסר מלאי כ<b>"טופל"</b>, המחסנאים יוכלו לדווח שוב על אותו מק״ט כבר אחרי <b>7 ימים</b>. עד היום זה היה אחרי 14 ימים.</p></div>
     <p>המטרה: שתקבל התראה מהר יותר אם הפריט חוסר שוב.</p>
@@ -3833,7 +3833,8 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
       <li>פריט שסימנת שהוזמן, עם ימי אספקה, נשאר חסום עד מועד האספקה.</li>
     </ul>
     <div class="on-until">ℹ️ הודעה זו תוצג עד <b>11.12.2026</b>.</div>
-    <p style="text-align:center">תודה על שיתוף הפעולה 🙏</p>
+    <p style="text-align:center;margin-bottom:2px">תודה על שיתוף הפעולה 🙏</p>
+    <p style="text-align:center;font-weight:800">אבידן קוטאי</p>
     <button type="button" class="on-ok" id="oneNoticeOk">הבנתי ✓</button>
   </div>
 </div>
@@ -3849,8 +3850,23 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
     var g=document.getElementById('idGate'), s=document.getElementById('setGate');
     return (g && g.style.display==='flex') || (s && s.style.display==='flex');
   }
+  /* ברכה לפי שעות היום + השם הפרטי של הקניין */
+  function greeting(){
+    var h=new Date().getHours();
+    if(h>=5 && h<12) return 'בוקר טוב';
+    if(h>=12 && h<17) return 'צהריים טובים';
+    if(h>=17 && h<21) return 'ערב טוב';
+    return 'לילה טוב';
+  }
+  function setHi(){
+    var el=document.getElementById('oneNoticeHi'); if(!el) return;
+    var full=''; try{ full=(localStorage.getItem('afcon_me')||'').trim(); }catch(e){}
+    var first=full.split(/\s+/)[0]||'';
+    el.textContent=greeting()+(first?(' '+first):'')+',';
+  }
   function tryShow(){
     if(blocked()) return false;
+    setHi();
     box.classList.add('open');
     try{ document.getElementById('oneNoticeOk').focus(); }catch(e){}
     return true;
