@@ -3802,7 +3802,7 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
 </script>
 
 <!-- ===== הודעה חד-פעמית לקניינים: חסימת דיווח חוזר ירדה ל-7 ימים =====
-     מוצגת עד 11.12.2026 (כולל), פעם אחת לכל מכשיר — אחרי "הבנתי" לא חוזרת.
+     מוצגת בכל כניסה ללוח עד 11.12.2026 (כולל), לכל קניין לפי שמו.
      אחרי התאריך אפשר למחוק את כל הבלוק הזה, מכאן ועד "סוף הודעה חד-פעמית". -->
 <style>
   #oneNotice{position:fixed;inset:0;z-index:9990;background:rgba(6,7,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -3840,14 +3840,15 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
 </div>
 <script>
 (function(){
-  /* כל קניין מאשר בנפרד: האישור נשמר לפי השם, כך שאם מכשיר אחד משמש כמה קניינים
-     (או שמחליפים זהות), כל אחד מהם יראה את ההודעה אחרי שיזדהה. */
-  var KEY='afcon_notice_dup7_ok_by';
+  /* ההודעה מוצגת בכל כניסה ללוח עד תאריך התפוגה.
+     "הבנתי" סוגר אותה רק לכניסה הנוכחית. היא תקפוץ שוב כש:
+     • פותחים את הלוח מחדש (טעינת דף),
+     • מחליפים זהות לקניין אחר,
+     • חוזרים ללוח אחרי 30 דקות ומעלה שבהן לא היה פתוח על המסך. */
   var END=new Date(2026, 11, 11, 23, 59, 59);   // 11.12.2026 בסוף היום
+  var AWAY_MS=30*60*1000;                        // כמה זמן מחוץ ללוח עד שההודעה חוזרת
   var box=document.getElementById('oneNotice'); if(!box) return;
   function me(){ try{ return (localStorage.getItem('afcon_me')||'').trim(); }catch(e){ return ''; } }
-  function acked(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
-  function setAck(name){ var o=acked(); o[name]=new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
   /* מחכים שהקניין יזדהה (מסך הכניסה סגור) ושאין חלון סיסמה פתוח */
   function blocked(){
     var g=document.getElementById('idGate'), s=document.getElementById('setGate');
@@ -3866,13 +3867,14 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
     var first=String(name||'').split(/\s+/)[0]||'';
     el.textContent=greeting()+(first?(' '+first):'')+',';
   }
-  var shownFor='';
+  var shownFor='', okFor='';                     // okFor — מי לחץ "הבנתי" בכניסה הנוכחית
   function check(){
     if(Date.now()>END.getTime()){ box.classList.remove('open'); clearInterval(t); return; }
     if(box.classList.contains('open')) return;
+    if(document.visibilityState==='hidden') return;
     var name=me(); if(!name) return;          // עוד לא הזדהה
     if(blocked()) return;
-    if(acked()[name]) return;                 // הקניין הזה כבר לחץ "הבנתי"
+    if(okFor===name) return;                  // כבר אישר בכניסה הזאת
     shownFor=name; setHi(name);
     box.classList.add('open');
     try{ document.getElementById('oneNoticeOk').focus(); }catch(e){}
@@ -3880,8 +3882,14 @@ html[data-input="touch"] textarea, html[data-input="touch"] select{ font-size:ca
   /* בדיקה כל שנייה — כך ההודעה קופצת גם מיד אחרי הזדהות או החלפת זהות, בלי רענון */
   var t=setInterval(check, 1000);
   setTimeout(check, 600);
+  var hiddenAt=0;
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); return; }
+    if(hiddenAt && Date.now()-hiddenAt>=AWAY_MS) okFor='';   // חזר אחרי זמן — כניסה חדשה
+    hiddenAt=0; check();
+  });
   document.getElementById('oneNoticeOk').addEventListener('click', function(){
-    setAck(shownFor||me());
+    okFor=shownFor||me();
     box.classList.remove('open');
   });
 })();
